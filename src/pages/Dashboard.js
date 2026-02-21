@@ -82,25 +82,31 @@ function Dashboard() {
   );
   const totalPages = Math.ceil(weights.length / itemsPerPage);
 
-  // Weight loss calculation
+  // ✅ FIXED weight loss calculation
   const calculateWeightLoss = () => {
     if (!fromDate || !toDate) {
       alert("Please select both dates");
       return;
     }
 
-    const filtered = weights.filter((w) => {
-      const d = new Date(w.date);
-      return d >= new Date(fromDate) && d <= new Date(toDate);
-    });
+    const from = new Date(fromDate);
+    const to = new Date(toDate);
+    to.setHours(23, 59, 59, 999); // include full end day
+
+    const filtered = weights
+      .filter((w) => {
+        const d = new Date(w.date);
+        return d >= from && d <= to;
+      })
+      .sort((a, b) => new Date(a.date) - new Date(b.date));
 
     if (filtered.length < 2) {
       alert("Not enough data between selected dates");
       return;
     }
 
-    const startWeight = filtered[0].value;
-    const endWeight = filtered[filtered.length - 1].value;
+    const startWeight = Number(filtered[0].value);
+    const endWeight = Number(filtered[filtered.length - 1].value);
 
     setResult(startWeight - endWeight);
   };
@@ -141,7 +147,7 @@ function Dashboard() {
         })}
       </ul>
 
-      {/* Pagination buttons */}
+      {/* Pagination */}
       <div>
         {Array.from({ length: totalPages }).map((_, i) => (
           <button key={i} onClick={() => setCurrentPage(i + 1)}>
@@ -166,7 +172,8 @@ function Dashboard() {
         onChange={(e) => setToDate(e.target.value)}
       />
 
-      <br /><br />
+      <br />
+      <br />
 
       <button onClick={calculateWeightLoss}>Calculate</button>
 
